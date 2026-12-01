@@ -26,19 +26,7 @@ public final class AmendCollectionOrderEnforcementScenario {
             group("Change Collection Order").on(
             
                 //Selecting Add Enforcement to add:
-                pause(10,20)
-                .exec(
-                    http("OPAL - Opal-fines-service - Defendant-accounts - Enforcement-status")
-                        .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/enforcement-status")
-                        .headers(Headers.getHeaders(12))
-                        .check(status().saveAs("httpStatus"))
-                        .check(status().is(200))
-                        .check(
-                            jsonPath("$.enforcement_overview.collection_order_flag")
-                                .optional()
-                                .saveAs("collectionOrderFlag")
-                        )
-                )
+                pause(10,20)               
                 .exec(
                     http("OPAL - API - Users-state")
                         .get(AppConfig.UrlConfig.BASE_URL + "/api/user-state")
@@ -55,6 +43,16 @@ public final class AmendCollectionOrderEnforcementScenario {
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
                 .exitHereIfFailed() 
+                
+                .exec(
+                    http("OPAL - Sso - Authenticated")
+                        .get(AppConfig.UrlConfig.BASE_URL + "/sso/authenticated")
+                        .headers(Headers.getHeaders(11))
+                        .check(status().is(200))
+                        .check(Feeders.saveErrorDetails())
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
+                .exitHereIfFailed()
 
                 .exec(session -> {
                     try {
@@ -118,6 +116,7 @@ public final class AmendCollectionOrderEnforcementScenario {
                         .headers(Headers.getHeaders(12))
                         .check(status().saveAs("httpStatus"))
                         .check(status().is(200))
+                        .check(header("ETag").saveAs("etag"))     
                 )
             )                        
         );            

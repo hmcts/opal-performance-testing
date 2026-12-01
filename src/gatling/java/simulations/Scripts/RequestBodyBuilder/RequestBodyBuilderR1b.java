@@ -705,8 +705,8 @@ public static final class DefendantAccountSearch {
                         "      \"enforcement_override_result\": {\n" +
                         "           \"enforcement_override_result_id\": \"%s\"\n" +
                         "    },\n" +
-                        "  \"enforcer\": \"null,\"\n" +
-                        "  \"lja\": \"null\"\n" +
+                        "  \"enforcer\": null,\n" +
+                        "  \"lja\": null\n" +
                             "}" +
                         "}",
                         enforcement
@@ -719,8 +719,9 @@ public static final class DefendantAccountSearch {
                         "      \"enforcement_override_result\": {\n" +
                         "           \"enforcement_override_result_id\": \"%s\"\n" +
                         "    },\n" +
-                        "  \"enforcer\": \"null,\"\n" +
-                        "  \"lja\": \"%s\"\n" +
+                        "  \"enforcer\": null,\n" +
+                        "  \"lja\": {\n" +
+                        "           \"lja_id\": %s\n" +
                             "}" +
                         "}",
                         enforcement,
@@ -734,8 +735,10 @@ public static final class DefendantAccountSearch {
                         "      \"enforcement_override_result\": {\n" +
                         "           \"enforcement_override_result_id\": \"%s\"\n" +
                         "    },\n" +
-                        "  \"enforcer\": \"%s\",\n" +
-                        "  \"lja\": \"null\"\n" +
+                        "  \"enforcer\": {\n" +
+                        "           \"enforcer_id\": %s\n" +
+                        "    },\n" +
+                        "  \"lja\": null\n" +
                             "}" +
                         "}",
                         enforcement,
@@ -785,9 +788,9 @@ public static final class DefendantAccountSearch {
 
                 "{\n" +
                 "  \"enforcement_override\": {\n" +
-                "  \"enforcement_override_result\": \"null,\"\n" +                     
-                "  \"enforcer\": \"null,\"\n" +
-                "  \"lja\": \"null\"\n" +
+                "  \"enforcement_override_result\": null,\n" +                     
+                "  \"enforcer\": null,\n" +
+                "  \"lja\": null\n" +
                 "   }" +
                 "}"
             );
@@ -1424,7 +1427,7 @@ public static final class DefendantAccountSearch {
             );
         } 
         
-        public static String buildAddNoteRequestBody(Session session) {
+        public static String buildAddNoteForCreditorRequestBody(Session session) {
 
             String defendantAccountId = session.get("defendant_account_id") != null
                 ? session.get("defendant_account_id").toString().trim().toUpperCase()
@@ -1449,6 +1452,33 @@ public static final class DefendantAccountSearch {
                 "}",
                 reasonText1, creditorAccountId
             );
-        }
+        } 
+
+        public static String buildAddNoteForDefendantRequestBody(Session session) {
+
+            String defendantAccountId = session.get("defendant_account_id") != null
+                ? session.get("defendant_account_id").toString().trim().toUpperCase()
+                : "";
+            String creditorAccountId = session.get("creditor_account_id") != null
+                ? session.get("creditor_account_id").toString().trim().toUpperCase()
+                : "";
+                
+
+            DataGenerator randomStringGenerator = new DataGenerator();
+            String reasonText1 = randomStringGenerator.generateRandomString(10);
+
+
+            return String.format(
+                "{\n" +
+                "  \"activity_note\": {\n" +
+                "    \"note_text\": \"Enforcements - %s\",\n" +
+                "    \"note_type\": \"AA\",\n" +
+                "    \"record_id\": %s,\n" +
+                "    \"record_type\": \"defendant_accounts\"\n" +
+                "  }\n" +
+                "}",
+                reasonText1, defendantAccountId
+            );
+        }               
     }
 }

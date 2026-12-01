@@ -178,6 +178,7 @@ public final class AddingEnforcementScenario {
                             .headers(Headers.getHeaders(12))
                             .check(status().saveAs("httpStatus"))
                             .check(status().is(200))
+                            .check(header("ETag").saveAs("etag"))
                     )
                 )
             )                        

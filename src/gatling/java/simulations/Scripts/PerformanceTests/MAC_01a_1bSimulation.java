@@ -113,6 +113,15 @@ public class MAC_01a_1bSimulation extends Simulation {
         
         int paymentChanged =
             AccountCounters.PAYMENT_CHANGE_ADDED.get();
+        
+        int overrideChanged =
+            AccountCounters.OVERRIDE_CHANGE.get();
+        
+        int overrideAdded =
+            AccountCounters.OVERRIDE_ADDED.get();
+        
+        int overrideRemoved =
+            AccountCounters.OVERRIDE_REMOVED.get();
 
         System.out.println(
             "Added:   " + enforcementAdded
@@ -129,6 +138,18 @@ public class MAC_01a_1bSimulation extends Simulation {
         System.out.println(
             "Payment Changed: " + paymentChanged
         );
+        
+        System.out.println(
+            "Override Changed: " + overrideChanged
+        );
+        
+        System.out.println(
+            "Override Added: " + overrideAdded
+        );
+        
+        System.out.println(
+            "Override Removed: " + overrideRemoved
+        );
 
         System.out.println("----------------------------------------");
 
@@ -139,7 +160,9 @@ public class MAC_01a_1bSimulation extends Simulation {
                 + enforcementRemoved
                 + enforcementChanged
                 + paymentChanged
-
+                + overrideChanged
+                + overrideAdded
+                + overrideRemoved
             )
         );
 

@@ -80,7 +80,7 @@ private R1bMinorCreditorSearchScenario() {
                 exec(session -> {
                     try {
                         String addNoteRequestPayload =
-                        RequestBodyBuilderR1b.DefendantAccountSearch.buildAddNoteRequestBody(session);
+                        RequestBodyBuilderR1b.DefendantAccountSearch.buildAddNoteForCreditorRequestBody(session);
 
                         // System.out.println("Enforcement: " + addNoteRequestPayload);
                         

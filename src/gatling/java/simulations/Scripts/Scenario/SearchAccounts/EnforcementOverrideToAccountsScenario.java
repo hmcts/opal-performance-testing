@@ -25,20 +25,20 @@ public final class EnforcementOverrideToAccountsScenario {
 
         return group("OPAL Override Enforcements To Accounts")
         .on( 
-            group("Searching Accounts")
-            .on(
-                //Search for accounts query parameters 
-                pause(10,20)
-                .exec(
-                    AccountSearch.search(
-                        SearchType.ENFORCEMENT,
-                    jsonPath(
-                            "$.defendant_accounts[?(@.defendant_account_id == '#{defendantAccountId}')].defendant_account_id")
-                    //.find()
-                    .saveAs("defendant_account_id"))
-                )                    
-            )
-            .exec(session -> {
+            // group("Searching Accounts")
+            // .on(
+            //     Search for accounts query parameters 
+            //     pause(10,20)
+            //     .exec(
+            //         AccountSearch.search(
+            //             SearchType.ENFORCEMENT,
+            //         jsonPath(
+            //                 "$.defendant_accounts[?(@.defendant_account_id == '#{defendantAccountId}')].defendant_account_id")
+            //         .find()
+            //         .saveAs("defendant_account_id"))
+            //     )                    
+            // )
+            exec(session -> {
 
                 String defendant_account_id = session.get("defendant_account_id");
 
@@ -131,32 +131,38 @@ public final class EnforcementOverrideToAccountsScenario {
                 .exitHereIfFailed() 
             )
             .exec(session -> {
-
-                String overrideResultId = session.get("enforcementOverrideActionResultId");
+                Object overrideResultId =
+                        session.get("enforcementOverrideActionResultId");
 
                 System.out.println(
-                    "Existing Override Enforcement Result: [" + overrideResultId + "]"
+                        "Existing Override Enforcement Result: [" + overrideResultId + "]"
                 );
 
                 return session;
             })
+            .doIfOrElse(session -> {
+                Object value = session.get("enforcementOverrideActionResultId");
 
-           .doIfOrElse(
-                session -> {
-                    String overrideResultId = session.get("enforcementOverrideActionResultId");
-                    return overrideResultId == null;
-                }
-            )
+                return value == null || value.toString().trim().isEmpty();
+            })
             .then(
-                exec(
-                    AddingOverrideEnforcementScenario.AddingOverrideEnforcementRequest()
-                )
+                exec(AddingOverrideEnforcementScenario
+                        .AddingOverrideEnforcementRequest())
+                        .exec(session -> {
+                                AccountCounters.OVERRIDE_ADDED.incrementAndGet();
+                                System.out.println("OVERRIDE CHANGE ACTION: ADDED");
+                                return session;
+                            })
             )
             .orElse(
-                exec(
-                    RemovingEnforcementScenario.RemovingEnforcementRequest()
-                )
-            ) 
+                exec(RemovingEnforcementScenario
+                        .RemovingEnforcementRequest())
+                        .exec(session -> {
+                                AccountCounters.OVERRIDE_REMOVED.incrementAndGet();
+                                System.out.println("OVERRIDE CHANGE ACTION: REMOVED");
+                                return session;
+                            })
+            )
         );            
     }
 }

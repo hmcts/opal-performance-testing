@@ -52,33 +52,26 @@ public final class RemovingEnforcementScenario {
                         .check(Feeders.saveErrorDetails())
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
-                .exitHereIfFailed() 
-           
-                .exec(
-                    http("OPAL - Opal-fines-service - Defendant-accounts - Header-summary")
-                        .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/header-summary")
-                        .headers(Headers.getHeaders(12))
-                        .check(status().saveAs("httpStatus"))
-                        .check(status().is(200))
-                )   
-                 .exec(session -> {
+                .exitHereIfFailed()            
+                
+                .exec(session -> {
                     try {
-                        String removeEnforcementRequestPayload =
-                            RequestBodyBuilderR1b.DefendantAccountSearch.BuildRemoveEnforcementRequestBody(session);
+                        String removeOverrideEnforcementRequestPayload =
+                            RequestBodyBuilderR1b.DefendantAccountSearch.buildRemoveOverrideEnforcementRequestBody(session);
                     
                             // Create SHA-512 digest
                             String contentDigest =
                                 ContentDigestGenerator.generateSha512ContentDigest(
-                                    removeEnforcementRequestPayload
+                                    removeOverrideEnforcementRequestPayload
                                 );
 
                             ObjectMapper mapper = new ObjectMapper();
 
                             // Convert directly into JsonNode WITHOUT readTree
-                            JsonNode json = mapper.readValue(removeEnforcementRequestPayload, JsonNode.class);
+                            JsonNode json = mapper.readValue(removeOverrideEnforcementRequestPayload, JsonNode.class);
 
                             return session
-                                .set("removeEnforcementRequestPayload", removeEnforcementRequestPayload)
+                                .set("removeOverrideEnforcementRequestPayload", removeOverrideEnforcementRequestPayload)
                                 .set("contentDigest", contentDigest);
 
                         } catch (Exception e) {
@@ -88,10 +81,10 @@ public final class RemovingEnforcementScenario {
                     }
                 )                
                 .exec(
-                    http("OPAL - Opal-fines-service - Defendant-accounts - Remove-enf-hold")
-                        .patch(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/remove-enf-hold")
+                    http("OPAL - Opal-fines-service - Defendant-accounts - Patch")
+                        .patch(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}")
                         .headers(Headers.getHeaders(19))
-                        .body(StringBody(session -> session.get("removeEnforcementRequestPayload"))).asJson()
+                        .body(StringBody(session -> session.get("removeOverrideEnforcementRequestPayload"))).asJson()
                         .check(status().saveAs("httpStatus"))
                         .check(status().is(200))
                 )  
@@ -104,15 +97,7 @@ public final class RemovingEnforcementScenario {
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
                 .exitHereIfFailed() 
-
-
-                .exec(
-                    http("OPAL - Opal-fines-service - Defendant-accounts - Header-summary")
-                        .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/header-summary")
-                        .headers(Headers.getHeaders(12))
-                        .check(status().saveAs("httpStatus"))
-                        .check(status().is(200))
-                ) 
+               
                 .exec(
                     http("OPAL - Sso - Authenticated")
                         .get(AppConfig.UrlConfig.BASE_URL + "/sso/authenticated")
@@ -136,6 +121,7 @@ public final class RemovingEnforcementScenario {
                         .headers(Headers.getHeaders(12))
                         .check(status().saveAs("httpStatus"))
                         .check(status().is(200))
+                        .check(header("ETag").saveAs("etag"))              
                 )
             )                        
         );            

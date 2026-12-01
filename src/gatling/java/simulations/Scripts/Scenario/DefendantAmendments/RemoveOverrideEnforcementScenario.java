@@ -23,7 +23,7 @@ public final class RemoveOverrideEnforcementScenario {
 
         return group("Remove Override Enforcements")
         .on( 
-            group("Remove Override Enforcement to Account").on(
+            group("Remove Enforcement Override").on(
             
                 //Selecting Remove Enforcement to add:
                 pause(10,20)               

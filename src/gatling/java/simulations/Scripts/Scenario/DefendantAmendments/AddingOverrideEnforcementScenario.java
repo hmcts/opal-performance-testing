@@ -21,10 +21,12 @@ public final class AddingOverrideEnforcementScenario {
 
     public static ChainBuilder AddingOverrideEnforcementRequest() {
 
-        return group("Adding Enforcements")
+        return group("Adding Enforcements Override")
         .on( 
-            group("Adding Enforcement to Account").on(            
-                
+                        
+            group("Select Add Enforcement Override")
+            .on(            
+
                 //Selecting Enforcement option to add
                 pause(10,20)
                 .exec(
@@ -35,8 +37,26 @@ public final class AddingOverrideEnforcementScenario {
                         .check(Feeders.saveErrorDetails())
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
-                .exitHereIfFailed()             
+                .exitHereIfFailed() 
 
+                .exec(
+                    http("OPAL - API - Users-state")
+                        .get(AppConfig.UrlConfig.BASE_URL + "/api/user-state")
+                        .headers(Headers.getHeaders(12))
+                        .check(status().saveAs("httpStatus"))
+                        .check(status().is(200))
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - API - Users-state"))
+                .exitHereIfFailed() 
+                .exec(
+                    http("OPAL - Sso - Authenticated")
+                        .get(AppConfig.UrlConfig.BASE_URL + "/sso/authenticated")
+                        .headers(Headers.getHeaders(11))
+                        .check(status().is(200))
+                        .check(Feeders.saveErrorDetails())
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
+                .exitHereIfFailed() 
                 .exec(
                     http("OPAL - Opal-fines-service - Results - Enforcement")
                         .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/results?enforcement=true&enforcement_override=true")
@@ -75,7 +95,10 @@ public final class AddingOverrideEnforcementScenario {
                 ) 
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Enforcers"))
                 .exitHereIfFailed()            
-                
+            )
+            .group("Enter Enforcement Override Action").on(            
+                pause(10,20)
+
                 .exec(
                     http("OPAL - Opal-fines-service - Results")
                     //     .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/results/NOENF")
@@ -87,13 +110,15 @@ public final class AddingOverrideEnforcementScenario {
                 ) 
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Results"))
                 .exitHereIfFailed() 
-
+            )
+            .group("Add Enforcement Override").on(            
+                pause(10,20)
                 .exec(session -> {
                     try {
                         String overrideEnforcementRequestPayload =
                             RequestBodyBuilderR1b.DefendantAccountSearch.buildOverrideEnforcementRequestBody(session);
-     
-                           // System.out.println("Enforcement: " + overrideEnforcementRequestPayload);
+    
+                        // System.out.println("Enforcement: " + overrideEnforcementRequestPayload);
                             
                             // Create SHA-512 digest
                             String contentDigest =
@@ -160,8 +185,9 @@ public final class AddingOverrideEnforcementScenario {
                         .headers(Headers.getHeaders(12))
                         .check(status().saveAs("httpStatus"))
                         .check(status().is(200))
+                        .check(header("ETag").saveAs("etag"))
                 )
-            )                        
+            )                                
         );            
     }
 }
