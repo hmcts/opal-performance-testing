@@ -209,7 +209,7 @@ public final class LoginScenario {
                         .headers(Headers.getHeaders(12))
                         .check(status().is(200))               
                 )               
-            .exitHereIfFailed()
+                .exitHereIfFailed()
         );            
     }
 }

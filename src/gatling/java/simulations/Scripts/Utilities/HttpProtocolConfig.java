@@ -54,5 +54,5 @@ public class HttpProtocolConfig {
      */
     //fiddler values
     private static boolean isProxyEnabled() {
-        return true;    }
+        return false;    }
 }

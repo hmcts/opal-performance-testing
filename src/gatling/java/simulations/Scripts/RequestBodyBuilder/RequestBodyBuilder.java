@@ -1256,6 +1256,39 @@ public static String BuildDraftAccountMinorCreditorRequestBody(Session session) 
                     ? session.get("getListBusinessUnitId").toString()
                     : "[]";
 
+            String surname = session.getString("surname");
+
+            return String.format(
+                "{\n" +
+                "  \"active_accounts_only\": true,\n" +
+                "  \"business_unit_ids\": %s,\n" +  
+                "  \"defendant\": {\n" +
+                "    \"address_line_1\": null,\n" +
+                "    \"birth_date\": null,\n" +
+                "    \"exact_match_forenames\": false,\n" +
+                "    \"exact_match_organisation_name\": null,\n" +
+                "    \"exact_match_surname\": false,\n" +
+                "    \"forenames\": \"\",\n" +
+                "    \"include_aliases\": false,\n" +
+                "    \"national_insurance_number\": null,\n" +
+                "    \"organisation\": false,\n" +
+                "    \"organisation_name\": null,\n" +
+                "    \"postcode\": null,\n" +
+                "    \"surname\": \"%s\"\n" +
+                "  },\n" +
+                "  \"reference_number\": null\n" +
+                "}",
+                businessUnitIdsJson,
+                surname
+            );
+        }
+
+         public static String buildSearchConsolidateAccountRequestBody(Session session) {
+
+            String businessUnitIdsJson = session.get("getListBusinessUnitId") != null
+                    ? session.get("getListBusinessUnitId").toString()
+                    : "[]";
+
             String forenames = session.getString("forename");
             String surname = session.getString("surname");
 

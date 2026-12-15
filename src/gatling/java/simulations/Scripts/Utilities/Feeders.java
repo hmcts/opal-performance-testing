@@ -29,6 +29,7 @@ public class Feeders {
     public static final FeederBuilder<String> AmendEnforcementUsers;
     public static final FeederBuilder<String> DefendantSearchAccounts;
     public static final FeederBuilder<String> DefendantSearchUsers;
+    public static final FeederBuilder<String> ConsolidatedSearchUsers;
     public static final FeederBuilder<String> DefendantAliasSearchUsers;
     public static final FeederBuilder<String> DefendantSearchAliasAccounts;
     public static final FeederBuilder<String> DefendantAccountNumberSearchUsers;
@@ -61,6 +62,7 @@ public class Feeders {
         AmendEnforcementUsers = CoreDsl.csv(AppConfig.FileConfig.CsvFiles.AMEND_ENFORCEMENT_USERS_CSV).circular();
         DefendantSearchAccounts = CoreDsl.csv(AppConfig.FileConfig.CsvFiles.DEFENDANT_SEARCH_ACCOUNTS_CSV).circular();
         DefendantSearchUsers = CoreDsl.csv(AppConfig.FileConfig.CsvFiles.DEFENDANT_SEARCH_USERS_CSV).circular();
+        ConsolidatedSearchUsers = CoreDsl.csv(AppConfig.FileConfig.CsvFiles.CONSOLIDATED_SEARCH_USERS_CSV).circular();
         DefendantAliasSearchUsers = CoreDsl.csv(AppConfig.FileConfig.CsvFiles.DEFENDANT_ALIAS_SEARCH_USERS_CSV).circular();
         DefendantSearchAliasAccounts = CoreDsl.csv(AppConfig.FileConfig.CsvFiles.DEFENDANT_SEARCH_ALIAS_ACCOUNTS_CSV).circular();        
         DefendantAccountNumberSearchUsers = CoreDsl.csv(AppConfig.FileConfig.CsvFiles.DEFENDANT_SEARCH_ACCOUNTS_NUMBER_USERS_CSV).circular();
@@ -126,6 +128,10 @@ public class Feeders {
     public static FeederBuilder<String> defendantSearchUsers() {
         return DefendantSearchUsers;
     }
+    public static FeederBuilder<String> consolidatedSearchUsers() {
+        return ConsolidatedSearchUsers;
+    }
+
     public static FeederBuilder<String> defendantAliasSearchUsers() {
         return DefendantAliasSearchUsers;
     }    
@@ -181,7 +187,7 @@ public class Feeders {
         return CoreDsl.jsonPath("$.refData[*].court_id").findRandom().saveAs("getCourtId");
     }
     public static CheckBuilder.Final saveProsecutorId() {
-        return CoreDsl.jsonPath("$.ref_data[*].prosecutor_id").findAll().saveAs("getProsecutorId");
+        return CoreDsl.jsonPath("$.ref_data[*].prosecutor_code").findAll().saveAs("getProsecutorId");
     }
     public static CheckBuilder.Final saveProsecutorName() {
         return CoreDsl.jsonPath("$.ref_data[*].name").findAll().saveAs("getProsecutorName");

@@ -7,6 +7,7 @@ import simulations.Scripts.Utilities.HttpProtocolConfig;
 import simulations.Scripts.Utilities.PerformanceRunInfo;
 import simulations.Scripts.Utilities.SimulationNames;
 import simulations.Scripts.PerformanceTests.PlayTest.ConvertAccountsSimulation;
+import simulations.Scripts.Scenario.SearchAccounts.R1bConsolidatedAccountScenario;
 import simulations.Scripts.ScenarioBuilder.R1A.CheckerUsersScenarioBuild;
 import simulations.Scripts.ScenarioBuilder.R1A.InputterUsersScenarioBuild;
 import simulations.Scripts.ScenarioBuilder.R1B.ConvertAccountsScenarioBuild;
@@ -17,6 +18,7 @@ import simulations.Scripts.ScenarioBuilder.R1B.R1bMinorCreditorSearchBuild;
 import simulations.Scripts.ScenarioBuilder.R1B.R1bSearchAccountAliasesScenarioBuild;
 import simulations.Scripts.ScenarioBuilder.R1B.R1bSearchAccountNumberScenarioBuild;
 import simulations.Scripts.ScenarioBuilder.R1B.R1bSearchProsecutorCaseReferenceAccountScenarioBuild;
+import simulations.Scripts.ScenarioBuilder.R1B.R1bSearchandViewConsolidateAccountScenarioBuild;
 import simulations.Scripts.ScenarioBuilder.R1B.R1bSearchandViewDefendantScenarioBuild;
 import io.gatling.javaapi.core.*;
 
@@ -205,23 +207,51 @@ public class MAC_01a_1bSimulation extends Simulation {
         System.out.println("SEARCH DEFENDANT ACCOUNT SUMMARY");
         System.out.println("========================================");
 
-        System.out.println("Searched: "
-            + AccountCounters.SEARCH_ACCOUNT.get());
-        
-        System.out.println("Searched Fixed: "
-            + AccountCounters.FIXED_ACCOUNT.get());
-        
-        System.out.println("Searched Account Number: "
-            + AccountCounters.SEARCH_ACCOUNT_NUMBER.get());
+        int searchAccount = AccountCounters.SEARCH_ACCOUNT.get();
+        int searchFixedAccount = AccountCounters.FIXED_ACCOUNT.get();
+        int searchAccountNumber = AccountCounters.SEARCH_ACCOUNT_NUMBER.get();
+        int searchAliasesAccount = AccountCounters.SEARCH_ALIASES.get();
+        int searchCaseRefAccount = AccountCounters.SEARCH_PROSECUTOR_CASE_REFERENCE.get();
+        int searchConsolidatedAccount = AccountCounters.SEARCH_CONSOLIDATED.get();
 
-        System.out.println("Searched Aliases: "
-            + AccountCounters.SEARCH_ALIASES.get());
+        System.out.println("Searched Defendants: " + searchAccount);
+        
+        System.out.println("Searched Fixed: " + searchFixedAccount );
+        
+        System.out.println("Searched Account Number: " + searchAccountNumber);
 
-        System.out.println("Searched Prosecutor Case Reference: "
-            + AccountCounters.SEARCH_PROSECUTOR_CASE_REFERENCE.get());
+        System.out.println("Searched Aliases: " + searchAliasesAccount );
+
+        System.out.println("Searched Prosecutor Case Reference: " + searchCaseRefAccount );
         System.out.println("----------------------------------------");
-         
 
+        
+        System.out.println("Searched Consolidated Account: " + searchConsolidatedAccount );
+        System.out.println("----------------------------------------");
+
+        System.out.println("Total Searched:   "
+            + (
+                searchAccount
+                + searchFixedAccount
+                + searchAccountNumber
+                + searchAliasesAccount
+                + searchCaseRefAccount  
+                + searchConsolidatedAccount             
+            )
+        );
+         
+        System.out.println();
+        System.out.println("========================================");
+        System.out.println("CONVERT ACCOUNT SUMMARY");
+        System.out.println("========================================");
+
+        System.out.println("Company Converted Account: "
+            + AccountCounters.COMPANY_CONVERTED.get());
+        
+        System.out.println("Defendant Converted Account: "
+            + AccountCounters.DEFENDANT_CONVERTED.get());       
+      
+        System.out.println("----------------------------------------");
         System.out.println();
         System.out.println("========================================");
         System.out.println("ERROR SUMMARY");
@@ -267,6 +297,12 @@ public class MAC_01a_1bSimulation extends Simulation {
             R1bSearchandViewDefendantScenarioBuild.build(SimulationNames.MAC_01B_TEST + " - Search and View accounts")
                 .injectOpen(
                     rampUsers(AppConfig.PerformanceConfig.SEARCH_VIEW_USERS)
+                        .during(AppConfig.PerformanceConfig.getRampDuration())
+                ),
+            
+            R1bSearchandViewConsolidateAccountScenarioBuild.build(SimulationNames.MAC_01B_TEST + " - Consolidated Search and View accounts")
+                .injectOpen(
+                    rampUsers(AppConfig.PerformanceConfig.CONSOLIDATED_SEARCH_VIEW_USERS)
                         .during(AppConfig.PerformanceConfig.getRampDuration())
                 ),
                 

@@ -26,7 +26,7 @@ public final class CreateAccountFixedScenario {
 
         return group("OPAL Create Manual Fixed Account")
         .on(
-            group("Create and Manage")
+            group("Create and Manage [S]")
             .on(
                 //Selecting Account tab:
                 exec(
@@ -135,7 +135,7 @@ public final class CreateAccountFixedScenario {
                 .exitHereIfFailed()  
             )
 
-            .group("Initiate Account Creation")
+            .group("Initiate Account Creation [S]")
             .on(
                 //Selecting create account button
                 pause(5,20)
@@ -214,7 +214,7 @@ public final class CreateAccountFixedScenario {
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Business-units"))           
                 .exitHereIfFailed()  
             )
-            .group("View Fixed Penalty")
+            .group("View Fixed Penalty [S]")
             .on(
                 //Selecting Business Unit and Fixed Penalty, then selecting the next button                     
                 pause(5,20)
@@ -244,7 +244,7 @@ public final class CreateAccountFixedScenario {
                  //   .check(Feeders.saveProsecutorId())  
                 //    .check(Feeders.saveProsecutors()) 
                         .check(
-                        jsonPath("$.ref_data[*].prosecutor_id").findAll().saveAs("prosecutorIds"),
+                        jsonPath("$.ref_data[*].prosecutor_code").findAll().saveAs("prosecutorIds"),
                         jsonPath("$.ref_data[*].name").findAll().saveAs("prosecutorNames")
                     )
 
@@ -273,7 +273,7 @@ public final class CreateAccountFixedScenario {
                     ) 
 
             )
-            .group("Enter Offence Code")
+            .group("Enter Offence Code [S]")
             .on( 
             //Entering Fixed Penalty details / Entering Issuing Authority and Court Details, then selecting Review Account button           
                 pause(5,20)
@@ -292,7 +292,7 @@ public final class CreateAccountFixedScenario {
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Offences"))
                 .exitHereIfFailed()  
             )
-            .group("Review Account")            
+            .group("Review Account [S]")            
             .on( 
 
                 //Selecting Review Account button and entering details Fixed Penalty details / Issuing Authority and Court Details
@@ -325,7 +325,7 @@ public final class CreateAccountFixedScenario {
                 )
             )
 
-            .group("Submit Draft Account")
+            .group("Submit Draft Account [S]")
             .on(
                 /// Checking fixed penalty account details - Selecting Submit for Review
                 pause(20,60)

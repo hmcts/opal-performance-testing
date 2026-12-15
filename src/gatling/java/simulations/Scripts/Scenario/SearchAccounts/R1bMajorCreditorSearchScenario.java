@@ -34,7 +34,7 @@ private R1bMajorCreditorSearchScenario() {
                 return session.set("selectedBusinessUnitId", selectedBusinessUnitId);
             })        
         
-            .group("Selecting Business Unit")
+            .group("Major Creditor Selection [S]")
                 .on(       
                 exec(
                     http("OPAL - API - Users-state")
@@ -71,7 +71,7 @@ private R1bMajorCreditorSearchScenario() {
                 )
                 .pause(1)   
             )
-            .group("Select Major Creditor Account").on(
+            .group("Select Major Creditor Account [C]").on(
                 //Searching and Opening a Major Creditor Account 
                 // Open major creditor defendant view (Basically the Major Creditor search)
                 exec(
@@ -124,7 +124,7 @@ private R1bMajorCreditorSearchScenario() {
 
                 )
             )
-            .group("View Major Creditor Account History")
+            .group("View Major Creditor Account History [S]")
             .on(    
                 pause(1)
                 .exec(

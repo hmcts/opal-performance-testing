@@ -1,10 +1,14 @@
 package simulations.Scripts.Scenario.ParentAndGuardian;
 
 import simulations.Scripts.Headers.Headers;
+import simulations.Scripts.RequestBodyBuilder.RequestBodyBuilderR1b;
 import simulations.Scripts.Utilities.AccountCounters;
 import simulations.Scripts.Utilities.AccountSearch;
 import simulations.Scripts.Utilities.AppConfig;
+import simulations.Scripts.Utilities.ContentDigestGenerator;
+import simulations.Scripts.Utilities.Feeders;
 import simulations.Scripts.Utilities.SearchType;
+import simulations.Scripts.Utilities.UserInfoLogger;
 import io.gatling.javaapi.core.*;
 
 import static io.gatling.javaapi.core.CoreDsl.*;
@@ -12,6 +16,9 @@ import static io.gatling.javaapi.http.HttpDsl.*;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public final class AmendYouthAccountScenario {
 
@@ -22,7 +29,7 @@ public final class AmendYouthAccountScenario {
 
         return group("Add Parent And Guardian Account")
         .on(
-            group("Search Accounts")
+            group("Search Accounts [S]")
             .on(
                 //Selecting search button 
                 exec(
@@ -32,14 +39,17 @@ public final class AmendYouthAccountScenario {
                         .check(status().saveAs("httpStatus"))
                         .check(status().is(200)) 
                 )
-                
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - API - Users-state"))
+                .exitHereIfFailed() 
                 .exec(
                     http("OPAL - Sso - Authenticated")
                         .get(AppConfig.UrlConfig.BASE_URL + "/sso/authenticated")
                         .headers(Headers.getHeaders(11))
                         .check(status().is(200))                                         
                 )            
-                
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
+                .exitHereIfFailed() 
+
                 .exec(session -> {
                     System.out.println(
                         "AmendYouthAccount - Searching for accountId: [" +
@@ -60,7 +70,7 @@ public final class AmendYouthAccountScenario {
                 )       
 
             ) 
-            .group("View Defendant")
+            .group("View Defendant [S]")
             .on(
                 exec(
                     http("OPAL - Fines - Account - Defendant")
@@ -86,6 +96,8 @@ public final class AmendYouthAccountScenario {
                             jsonPath("$.business_unit_summary.business_unit_id").find().saveAs("getBusinessUnitId")
                         )
                 )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Header-summary"))
+                .exitHereIfFailed() 
 
              // Check whether Parent Guardian exists
                 .exec(session -> {
@@ -112,6 +124,8 @@ public final class AmendYouthAccountScenario {
                             header("ETag").saveAs("etag")
                         )
                 )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - At-a-glance"))
+                .exitHereIfFailed() 
             )
 
            .doIfOrElse(session -> session.getBoolean("shouldAddPG"))
@@ -181,15 +195,107 @@ public final class AmendYouthAccountScenario {
                         )
                     )
             )
-            .group("View Defendant").on(
+            .group("View Defendant [S]").on(
                 exec(
-                    http("OPAL - Opal-fines-service - Major-creditor-accounts - At-a-glance")
+                    http("OPAL - Opal-fines-service - Defendant-accounts - At-a-glance")
                         .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/at-a-glance")
                         .headers(Headers.getHeaders(12))
                         .check(status().is(200)) 
                         .check(header("ETag").saveAs("etag")
                     )
-                )               
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - At-a-glance"))
+                .exitHereIfFailed()                
+            )
+            .group("Change Comment [S]").on(
+                exec(
+                    http("OPAL - Sso - Authenticated")
+                        .get(AppConfig.UrlConfig.BASE_URL + "/sso/authenticated")
+                        .headers(Headers.getHeaders(11))
+                        .check(status().is(200))                                         
+                )  
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
+                .exitHereIfFailed() 
+
+                .exec(
+                    http("OPAL - Sso - Authenticated")
+                        .get(AppConfig.UrlConfig.BASE_URL + "/sso/authenticated")
+                        .headers(Headers.getHeaders(11))
+                        .check(status().is(200))                                         
+                ) 
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
+                .exitHereIfFailed()
+
+                .exec(
+                    http("OPAL - Opal-fines-service - Defendant-accounts - Header-summary")
+                        .get(AppConfig.UrlConfig.BASE_URL
+                            + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/header-summary")
+                        .headers(Headers.getHeaders(12))
+                        .check(status().is(200))
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Header-summary"))
+                .exitHereIfFailed()
+
+                .pause(10,20)
+                .exec(session -> {
+                    try {
+                        String changeCommentRequestPayload =
+                            RequestBodyBuilderR1b.DefendantAccountSearch.buildChangeCommentRequestBody(session);
+    
+                        // System.out.println("Enforcement: " + changeCommentRequestPayload);
+                            
+                            // Create SHA-512 digest
+                            String contentDigest =
+                                ContentDigestGenerator.generateSha512ContentDigest(
+                                    changeCommentRequestPayload
+                                );
+
+                            ObjectMapper mapper = new ObjectMapper();
+
+                            // Convert directly into JsonNode WITHOUT readTree
+                            JsonNode json = mapper.readValue(changeCommentRequestPayload, JsonNode.class);
+
+                            return session
+                                .set("changeCommentRequestPayload", changeCommentRequestPayload)
+                                .set("contentDigest", contentDigest);
+
+                        } catch (Exception e) {
+                            System.err.println("Payload parsing failed: " + e.getMessage());
+                            return session.markAsFailed();
+                        }
+                    }
+                )
+                .exec(
+                    http("OPAL - Opal-fines-service - Defendant-accounts - Patch")
+                        .patch(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}")
+                        .headers(Headers.getHeaders(19))
+                        .body(StringBody(session -> session.get("changeCommentRequestPayload"))).asJson()
+                        .check(status().is(200))
+                        .check(Feeders.saveErrorDetails())
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Patch"))
+                .exitHereIfFailed()   
+                
+                .exec(
+                    http("OPAL - Opal-fines-service - Defendant-accounts - Header-summary")
+                        .get(AppConfig.UrlConfig.BASE_URL
+                            + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/header-summary")
+                        .headers(Headers.getHeaders(12))
+                        .check(status().is(200))
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Header-summary"))
+                .exitHereIfFailed() 
+                
+                .exec(
+                    http("OPAL - Opal-fines-service - Defendant-accounts - At-a-glance")
+                        .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/at-a-glance")
+                        .headers(Headers.getHeaders(12))
+                        .check(status().is(200)) 
+                        .check(header("ETag").saveAs("etag")
+                    )
+                )
+                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - At-a-glance"))
+                .exitHereIfFailed() 
             )
         );            
     }

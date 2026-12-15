@@ -25,9 +25,7 @@ public final class AddParentAndGuardianAccountScenario {
 
     public static ChainBuilder AddParentAndGuardianAccountRequest() {
 
-        return group("Add Parent And Guardian Account")
-        .on(
-            group("Add Parent/Guardian")
+        return group("View Parent/Guardian [S]")
             .on(
                 exec(
                     http("OPAL - Opal-fines-service - Defendant-accounts - Defendant-account-parties - GET")
@@ -49,7 +47,7 @@ public final class AddParentAndGuardianAccountScenario {
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Defendant-account-parties - Add"))
                 .exitHereIfFailed()  
-                )
+                                
                 .exec(
                     http("OPAL - Opal-fines-service - Defendant-accounts - Header-summary")
                         .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/header-summary")
@@ -60,7 +58,10 @@ public final class AddParentAndGuardianAccountScenario {
                             .saveAs("getBusinessUnitId")
                         )
                 )
-                .pause(5,20)
+            )
+            .group("Add Parent/Guardian [S]")
+            .on(
+                pause(5,20)
                 .exec(session -> {
                     try {
                         String defendantAccountPartiesRequestPayload =
@@ -114,8 +115,8 @@ public final class AddParentAndGuardianAccountScenario {
                         .check(Feeders.saveErrorDetails())
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Defendant-account-parties"))
-                .exitHereIfFailed() 
-            );            
+                .exitHereIfFailed()             
+        );            
     }
 }
                      

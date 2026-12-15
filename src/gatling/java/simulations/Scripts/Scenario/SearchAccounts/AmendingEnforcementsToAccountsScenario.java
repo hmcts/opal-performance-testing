@@ -20,9 +20,9 @@ public final class AmendingEnforcementsToAccountsScenario {
 
     public static ChainBuilder AmendingEnforcementsToAccountsRequest() {
 
-        return group("OPAL Add Enforcements To Accounts")
+        return group("Add Enforcements To Accounts")
         .on( 
-            group("Searching Accounts")
+            group("Searching Accounts [S]")
             .on(
                 //Search for accounts query parameters 
                 pause(10,20)
@@ -35,7 +35,7 @@ public final class AmendingEnforcementsToAccountsScenario {
                     .saveAs("defendant_account_id"))
                 )                    
             )
-            .group("Selecting Account").on(
+            .group("Selecting Account [S]").on(
                 pause(10,20)
                 .exec(
                     http("OPAL - API - Users-state")

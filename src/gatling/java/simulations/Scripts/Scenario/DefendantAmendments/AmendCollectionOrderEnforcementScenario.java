@@ -23,7 +23,7 @@ public final class AmendCollectionOrderEnforcementScenario {
 
         return group("Amending Enforcements")
         .on( 
-            group("Change Collection Order").on(
+            group("Change Collection Order [S]").on(
             
                 //Selecting Add Enforcement to add:
                 pause(10,20)               

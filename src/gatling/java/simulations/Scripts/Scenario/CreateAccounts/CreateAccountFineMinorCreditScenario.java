@@ -30,7 +30,7 @@ public final class CreateAccountFineMinorCreditScenario {
 
         return group("OPAL Create Manual Fine Account")
         .on(            
-            group("Create and Manage").on(
+            group("Create and Manage [S]").on(
             
                 //Selecting Account tab:
                 exec(
@@ -136,7 +136,7 @@ public final class CreateAccountFineMinorCreditScenario {
                 .exitHereIfFailed()
             )
 
-            .group("Initiate Account Creation").on(
+            .group("Initiate Account Creation [S]").on(
             
                 //Selecting create account button
                 pause(5,20)
@@ -228,7 +228,7 @@ public final class CreateAccountFineMinorCreditScenario {
  
             ) 
         
-            .group("Enter Court Details").on(
+            .group("Enter Court Details [S]").on(
 
                     //Selecting Court details link and Entering details
                     pause(5,20)
@@ -353,7 +353,7 @@ public final class CreateAccountFineMinorCreditScenario {
                 .exitHereIfFailed() 
 
                 )   
-                .group("Add Offence").on(
+                .group("Add Offence [S]").on(
 
                     //Selecting Add offence details button and adding details
                     pause(5,20)  
@@ -501,7 +501,7 @@ public final class CreateAccountFineMinorCreditScenario {
 
                 )
                 
-                .group("Review Account").on(
+                .group("Review Account [S]").on(
                     //Selecting Account comments and notes button and entering notes
                     pause(5,20) 
                     .exec(
@@ -551,7 +551,7 @@ public final class CreateAccountFineMinorCreditScenario {
                             // .check(Feeders.saveProsecutorId())  
                             // .check(Feeders.saveProsecutors()) 
                             .check(
-                                jsonPath("$.ref_data[*].prosecutor_id").findAll().saveAs("prosecutorIds"),
+                                jsonPath("$.ref_data[*].prosecutor_code").findAll().saveAs("prosecutorIds"),
                                 jsonPath("$.ref_data[*].name").findAll().saveAs("prosecutorNames")
                             )
 
@@ -652,7 +652,7 @@ public final class CreateAccountFineMinorCreditScenario {
                     })
 
                 )
-                .group("Submit Draft Account").on(
+                .group("Submit Draft Account [S]").on(
                     exec(session -> {
                         try {
                             String draftAccountRequestPayload =

@@ -24,7 +24,7 @@ public final class AddingOverrideEnforcementScenario {
         return group("Adding Enforcements Override")
         .on( 
                         
-            group("Select Add Enforcement Override")
+            group("Select Add Enforcement Override [S]")
             .on(            
 
                 //Selecting Enforcement option to add
@@ -81,8 +81,9 @@ public final class AddingOverrideEnforcementScenario {
                         )
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Local-Justice-Areas"))
-                .exitHereIfFailed()  
-
+                .exitHereIfFailed() 
+           
+                .pause(10,20)
                 // Adding Enforcement option details and selecting Add  
                 .exec(
                     http("OPAL - Opal-fines-service - Enforcers")
@@ -96,7 +97,7 @@ public final class AddingOverrideEnforcementScenario {
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Enforcers"))
                 .exitHereIfFailed()            
             )
-            .group("Enter Enforcement Override Action").on(            
+            .group("Enter Enforcement Override Action [S]").on(            
                 pause(10,20)
 
                 .exec(
@@ -111,7 +112,7 @@ public final class AddingOverrideEnforcementScenario {
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Results"))
                 .exitHereIfFailed() 
             )
-            .group("Add Enforcement Override").on(            
+            .group("Add Enforcement Override [S]").on(            
                 pause(10,20)
                 .exec(session -> {
                     try {

@@ -20,7 +20,7 @@ public final class R1BSearchProsecutorCaseReferenceAccountScenario {
 
     public static ChainBuilder R1BSearchProsecutorCaseReferenceAccountRequest() {
 
-        return group("Search Account Prosecutor Case Reference").on(
+        return group("Search Account Prosecutor Case Reference [S]").on(
 
                 // Clear candidates in case this group runs again for the same user.
                 exec(session -> session

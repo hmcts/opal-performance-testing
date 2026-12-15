@@ -29,7 +29,7 @@ public final class AmendingEnforcementsToAccountsScenario2 {
 
         return group("OPAL Add Enforcements To Accounts")
         .on( 
-            group("Searching Accounts")
+            group("Searching Accounts [S]")
             .on(
                 //Search for accounts query parameters 
                 pause(10,20)
@@ -42,7 +42,7 @@ public final class AmendingEnforcementsToAccountsScenario2 {
                     .saveAs("defendant_account_id"))
                 )                    
             )
-            .group("Selecting Account").on(
+            .group("Selecting Account [S]").on(
                 pause(10,20)
                 .exec(
                     http("OPAL - API - Users-state")
@@ -207,7 +207,7 @@ public final class AmendingEnforcementsToAccountsScenario2 {
                         )
                     )
             ) 
-            .group("Add Defendant Account Note").on(
+            .group("Add Defendant Account Note [S]").on(
                 pause(10,20)
                 .exec(
                     http("OPAL - Sso - Authenticated")

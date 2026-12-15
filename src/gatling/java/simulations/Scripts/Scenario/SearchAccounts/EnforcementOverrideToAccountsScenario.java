@@ -23,21 +23,8 @@ public final class EnforcementOverrideToAccountsScenario {
 
     public static ChainBuilder EnforcementOverrideToAccountsScenarioRequest() {
 
-        return group("OPAL Override Enforcements To Accounts")
-        .on( 
-            // group("Searching Accounts")
-            // .on(
-            //     Search for accounts query parameters 
-            //     pause(10,20)
-            //     .exec(
-            //         AccountSearch.search(
-            //             SearchType.ENFORCEMENT,
-            //         jsonPath(
-            //                 "$.defendant_accounts[?(@.defendant_account_id == '#{defendantAccountId}')].defendant_account_id")
-            //         .find()
-            //         .saveAs("defendant_account_id"))
-            //     )                    
-            // )
+        return group("Override Enforcements To Accounts")
+        .on(
             exec(session -> {
 
                 String defendant_account_id = session.get("defendant_account_id");
@@ -48,7 +35,7 @@ public final class EnforcementOverrideToAccountsScenario {
 
                 return session;
             })
-            .group("Selecting Account").on(
+            .group("Select Defendant Account [C]").on(
                 pause(10,20)
                 .exec(
                     http("OPAL - API - Users-state")
@@ -96,7 +83,7 @@ public final class EnforcementOverrideToAccountsScenario {
                         .check(header("ETag").saveAs("etag"))              
                 )
             )
-            .group("Selecting Enforcement tab").on(
+            .group("View Enforcement Status [S]").on(
                 pause(10,20)
                 .exec(
                     http("OPAL - Opal-fines-service - Defendant-accounts - Enforcement-status")

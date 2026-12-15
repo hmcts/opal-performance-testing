@@ -18,85 +18,77 @@ public class ConvertAccountsScenarioBuild {
                     feed(Feeders.convertDefendantAccounts())
                 )
                 .exec(LoginScenario.LoginRequest())
+                
+                .forever().on(
+                    repeat(5, "accountIteration").on(
+                        exec(session -> {
+                            // Gatling's repeat counter is 0-based; the columns are 1 through 5.
+                            int iteration = session.getInt("accountIteration") + 1;
 
-                .forever().on(                    
-                    exec(session -> session.set("loopCounter", 0))
-                    
-                    .repeat(5).on(
-                    exec(session -> {
+                            String forenameColumn;
+                            String surnameColumn;
+                            String companyNameColumn;
 
-                        int iteration = session.getInt("loopCounter") + 1;
-
-                        String forenameColumn = "";
-                        String surnameColumn = "";
-                        String companyNameColumn = "";
-
-                        switch (iteration) {
-                            case 1:
-                                forenameColumn = "forename1";
-                                surnameColumn = "surname1";
-                                companyNameColumn = "CompanyName1";
-                                break;
-
-                            case 2:
-                                forenameColumn = "forename2";
-                                surnameColumn = "surname2";
-                                companyNameColumn = "CompanyName2";
-                                break;
-
-                            case 3:
-                                forenameColumn = "forename3";
-                                surnameColumn = "surname3";
-                                companyNameColumn = "CompanyName3";
-                                break;
-
-                            case 4:
-                                forenameColumn = "forename4";
-                                surnameColumn = "surname4";
-                                companyNameColumn = "CompanyName4";
-                                break;
-
-                            case 5:
-                                forenameColumn = "forename5";
-                                surnameColumn = "surname5";
-                                companyNameColumn = "CompanyName5";
-                                break;
-
-                            default:
-                                throw new RuntimeException(
-                                    "Unexpected iteration: " + iteration
+                            switch (iteration) {
+                                case 1 -> {
+                                    forenameColumn = "forename1";
+                                    surnameColumn = "surname1";
+                                    companyNameColumn = "CompanyName1";
+                                }
+                                case 2 -> {
+                                    forenameColumn = "forename2";
+                                    surnameColumn = "surname2";
+                                    companyNameColumn = "CompanyName2";
+                                }
+                                case 3 -> {
+                                    forenameColumn = "forename3";
+                                    surnameColumn = "surname3";
+                                    companyNameColumn = "CompanyName3";
+                                }
+                                case 4 -> {
+                                    forenameColumn = "forename4";
+                                    surnameColumn = "surname4";
+                                    companyNameColumn = "CompanyName4";
+                                }
+                                case 5 -> {
+                                    forenameColumn = "forename5";
+                                    surnameColumn = "surname5";
+                                    companyNameColumn = "CompanyName5";
+                                }
+                                default -> throw new IllegalStateException(
+                                        "Unexpected repeat iteration: " + iteration
                                 );
-                        }
+                            }
 
-                        String forenames = session.getString(forenameColumn);
-                        String surname = session.getString(surnameColumn);
-                        String companyName = session.getString(companyNameColumn);
+                            String forenames = session.getString(forenameColumn);
+                            String surname = session.getString(surnameColumn);
+                            String companyName = session.getString(companyNameColumn);
 
-                        System.out.println("======================================");
-                        System.out.println("Account Search - Iteration: " + iteration);
-                        System.out.println("Forename: [" + forenames + "]");
-                        System.out.println("Surname:  [" + surname + "]");
-                        System.out.println("CompanyName: [" + companyName + "]");
-                        System.out.println("======================================");
+                            System.out.println(
+                                    "======================================\n" +
+                                    "Account Search - Iteration: " + iteration + "\n" +
+                                    "Forename: [" + forenames + "]\n" +
+                                    "Surname: [" + surname + "]\n" +
+                                    "CompanyName: [" + companyName + "]\n" +
+                                    "======================================"
+                            );
 
-                        return session
-                            .set("forename", forenames)
-                            .set("surname", surname)
-                            .set("companyName", companyName)
-                            .set("loopCounter", iteration);
-                    })
-
-                    .exec(
-                        randomSwitch().on(
-                            percent(50.0).then(
-                                ConvertToCompanyAccountScenario.ConvertToCompanyAccountRequest()
-                            ),
-                            percent(50.0).then(
-                                ConvertToDefendantAccountScenario.ConvertToDefendantAccountRequest()
+                            return session
+                                    .set("forename", forenames)
+                                    .set("surname", surname)
+                                    .set("companyName", companyName);
+                        })
+                        .exec(
+                            randomSwitch().on(
+                                percent(50.0).then(
+                                    ConvertToCompanyAccountScenario.ConvertToCompanyAccountRequest()
+                                ),
+                                percent(50.0).then(
+                                    ConvertToDefendantAccountScenario.ConvertToDefendantAccountRequest()
+                                )
                             )
                         )
-                    ))
-
+                    )
                 )
             );
     }    

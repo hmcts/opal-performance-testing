@@ -25,7 +25,7 @@ public final class AddingEnforcementScenario {
         .on( 
             group("Adding Enforcement to Account")
             .on(     
-                group("Navigate to Select Enforcement")
+                group("Navigate to Select Enforcement [S]")
                 .on(       
                 //Selecting Add Enforcement to add:
                 pause(10,20)
@@ -77,7 +77,7 @@ public final class AddingEnforcementScenario {
                             .check(status().is(200))
                     )
                 )
-                .group("Select Enforcement Action")
+                .group("Select Enforcement Action [S]")
                 .on(
                     // Adding Enforcement option details and selecting Add
                     pause(10,20)
@@ -114,7 +114,7 @@ public final class AddingEnforcementScenario {
                         .check(status().is(200))
                     )
                 )
-                .group("Add Enforcement Action")
+                .group("Add Enforcement Action [C]")
                 .on(
                     exec(session -> {
                         try {

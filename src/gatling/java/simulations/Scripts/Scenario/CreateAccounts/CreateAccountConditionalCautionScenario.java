@@ -30,7 +30,7 @@ public final class CreateAccountConditionalCautionScenario {
 
         return group("OPAL Create Manual Conditional Caution Account")
         .on(
-            group("Create and Manage")
+            group("Create and Manage [S]")
             .on(
 
                 //Selecting Account tab:
@@ -140,7 +140,7 @@ public final class CreateAccountConditionalCautionScenario {
                 )
                 .exitHereIfFailed()                
             ) 
-            .group("Initiate Account Creation").on(
+            .group("Initiate Account Creation [S]").on(
 
                 //Selecting Manual create account
                 pause(5,20)
@@ -230,7 +230,7 @@ public final class CreateAccountConditionalCautionScenario {
                 .exitHereIfFailed() 
 
             )
-            .group("Police and court details")
+            .group("Police and court details [S]")
             .on(
 
                 //Selecting Police and Court details link and Entering details 
@@ -352,7 +352,7 @@ public final class CreateAccountConditionalCautionScenario {
 
             )
             
-            .group("Add Offence")
+            .group("Add Offence [S]")
             .on(
 
                 //Selecting Add offence details button and adding details
@@ -480,7 +480,7 @@ public final class CreateAccountConditionalCautionScenario {
                 .exitHereIfFailed() 
 
             )  
-            .group("Review Account")
+            .group("Review Account [S]")
             .on(
                 //Selecting Review and Submit Account details button
                 pause(5,20) 
@@ -508,7 +508,7 @@ public final class CreateAccountConditionalCautionScenario {
                     .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/prosecutors?business_unit=#{selectedBusinessUnitId}")
                     .headers(Headers.getHeaders(12))
                     .check(
-                        jsonPath("$.ref_data[*].prosecutor_id").findAll().saveAs("prosecutorIds"),
+                        jsonPath("$.ref_data[*].prosecutor_code").findAll().saveAs("prosecutorIds"),
                         jsonPath("$.ref_data[*].name").findAll().saveAs("prosecutorNames")
                     )
                 ) 
@@ -624,7 +624,7 @@ public final class CreateAccountConditionalCautionScenario {
             )
             //.exec(UserInfoLogger.logSessionStatus("Before Submit Draft Account"))
 
-            .group("Submit Draft Account")
+            .group("Submit Draft Account [S]")
             .on(
                 //Selecting Submit for review button
                 pause(20,60)

@@ -25,7 +25,7 @@ public final class AmendPaymentTermsScenario {
         .on( 
             group("Amend the Payment Terms")
             .on(
-                group("View Payment Terms")
+                group("View Payment Terms [S]")
                 .on(
                     //Selecting Change Payment Terms tab:
                     pause(10,20)
@@ -65,7 +65,7 @@ public final class AmendPaymentTermsScenario {
                             .check(status().is(200))
                     )
                 )
-                .group("Add Payment Terms (no Payment Card Request)")
+                .group("Add Payment Terms (no Payment Card Request) [S]")
                 .on(
                     //Adding Payment Terms:
                     pause(10,20)

@@ -27,7 +27,7 @@ public final class RemoveParentAndGuardianAccountScenario {
 
         return group("Remove Parent And Guardian")
         .on(
-            group("Remove Parent/Guardian")
+            group("View Parent/Guardian [S]")
             .on(
 
                 exec(
@@ -65,8 +65,10 @@ public final class RemoveParentAndGuardianAccountScenario {
                 )
                 .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
                 .exitHereIfFailed() 
-
-                .pause(5,20)
+            )
+            .group("Remove Parent/Guardian [S]")
+            .on(
+                pause(5,20)
                 .exec(session -> {
                     try {
                         String removePGRequestPayload =

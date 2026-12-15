@@ -46,8 +46,14 @@ public final class AccountCounters {
     public static final AtomicInteger SEARCH_ACCOUNT_NUMBER = new AtomicInteger();
     public static final AtomicInteger SEARCH_PROSECUTOR_CASE_REFERENCE = new AtomicInteger();
     public static final AtomicInteger SEARCH_ALIASES = new AtomicInteger();
+    public static final AtomicInteger SEARCH_CONSOLIDATED = new AtomicInteger();
 
     public static final AtomicInteger FIXED_ACCOUNT = new AtomicInteger();
+
+    //Converted accounts
+    public static final AtomicInteger COMPANY_CONVERTED = new AtomicInteger(0);
+    public static final AtomicInteger DEFENDANT_CONVERTED = new AtomicInteger(0);
+
 
     // Errror counters
     // public static final AtomicInteger ERROR_COUNT = new AtomicInteger();

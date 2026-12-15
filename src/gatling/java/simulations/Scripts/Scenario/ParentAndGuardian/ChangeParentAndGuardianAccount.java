@@ -27,7 +27,7 @@ public final class ChangeParentAndGuardianAccount {
 
         return group("Update Parent/Guardian")
         .on(
-            group("View Parent/Guardian")
+            group("View Parent/Guardian [S]")
             .on(
                 //Selecting parent and Guardian tab:
                 exec(
@@ -59,7 +59,7 @@ public final class ChangeParentAndGuardianAccount {
                         .check(status().is(200))  
                 )
             )
-            .group("Update Parent/Guardian")
+            .group("Update Parent/Guardian [S]")
             .on(
                 pause(5,20)
                 .exec(session -> {

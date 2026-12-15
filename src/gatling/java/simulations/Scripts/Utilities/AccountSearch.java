@@ -12,12 +12,49 @@ import simulations.Scripts.RequestBodyBuilder.RequestBodyBuilderR1b;
 
 import static io.gatling.javaapi.core.CoreDsl.*;
 import static io.gatling.javaapi.http.HttpDsl.*;
+import io.gatling.javaapi.core.Session;
 
 public class AccountSearch {
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger(AccountSearch.class);
+        
+            private static void logSearchCount(
+                Session session,
+                String searchName,
+                String userName,
+                String businessUnit,
+                int count,
+                int minimumExpectedCount
+        ) {
+        String message =
+                "Scenario='{}' | GatlingUser={} | Search='{}' | User='{}' "
+                        + "| BU='{}' | Count={} | MinimumExpected={}";
 
+        if (count < minimumExpectedCount) {
+                LOGGER.warn(
+                        message + " | stopping this virtual user",
+                        session.scenario(),
+                        session.userId(),
+                        searchName,
+                        userName,
+                        businessUnit,
+                        count,
+                        minimumExpectedCount
+                );
+        } else {
+                LOGGER.info(
+                        message + " | continuing",
+                        session.scenario(),
+                        session.userId(),
+                        searchName,
+                        userName,
+                        businessUnit,
+                        count,
+                        minimumExpectedCount
+                );
+        }
+        }
     // Existing calls use this overload and keep the default:
     // a zero count stops the virtual user.
     public static ChainBuilder search(
@@ -134,7 +171,7 @@ public class AccountSearch {
                                         "/opal-fines-service/defendant-accounts/search";
 
                                 requestName =
-                                        "OPAL - Defendant Accounts - Account Number Search";
+                                        "OPAL - Defendant Accounts - Account Number Organisation Search";
                             }
 
                             case ACCOUNT_NUMBER_MINOR_CREDIT -> {
@@ -146,7 +183,7 @@ public class AccountSearch {
                                         "/opal-fines-service/minor-creditor-accounts/search";
 
                                 requestName =
-                                        "OPAL - Defendant Accounts - Account Number Search";
+                                        "OPAL - Defendant Accounts - Account Number Minor Creditor Search";
                             }
 
                             case PROSECUTOR_CASE_REFERENCE -> {
@@ -158,7 +195,7 @@ public class AccountSearch {
                                         "/opal-fines-service/defendant-accounts/search";
 
                                 requestName =
-                                        "OPAL - Defendant Accounts - Account Number Search";
+                                        "OPAL - Defendant Accounts - Prosecutor Case Reference Search";
                             }
 
                             case PROSECUTOR_CASE_REFERENCE_ORGANISATION -> {
@@ -170,7 +207,19 @@ public class AccountSearch {
                                         "/opal-fines-service/defendant-accounts/search";
 
                                 requestName =
-                                        "OPAL - Defendant Accounts - Account Number Search";
+                                        "OPAL - Defendant Accounts - Prosecutor Case Reference Organisation Search";
+                            }
+
+                            case CONSOLIDATE_ACCOUNT -> {
+                                payload =
+                                        RequestBodyBuilder
+                                                .buildSearchConsolidateAccountRequestBody(session);
+
+                                endpoint =
+                                        "/opal-fines-service/defendant-accounts/search";
+
+                                requestName =
+                                        "OPAL - Defendant Accounts - Consolidate Account Search";
                             }
 
                             default -> throw new IllegalArgumentException(
@@ -242,30 +291,30 @@ public class AccountSearch {
 
                     int count = session.getInt("search_count");
 
-                    if (count == 0) {
+                        if (count == 0) {
                         String username = session.contains("Username")
                                 ? session.getString("Username")
                                 : "N/A";
 
-                        String businessUnitId =
-                                session.contains("getBusinessUnitId")
-                                        ? session.getString("getBusinessUnitId")
-                                        : session.contains("selectedBusinessUnitId")
-                                                ? session.getString("selectedBusinessUnitId")
-                                                : session.contains("businessUnitId")
-                                                        ? session.getString("businessUnitId")
-                                                        : "N/A";
+                        String businessUnitId = session.contains("getBusinessUnitId")
+                                ? session.getString("getBusinessUnitId")
+                                : session.contains("selectedBusinessUnitId")
+                                        ? session.getString("selectedBusinessUnitId")
+                                        : session.contains("businessUnitId")
+                                                ? session.getString("businessUnitId")
+                                                : "N/A";
 
-                        LOGGER.info(
-                                "Search '{}' for user '{}' in BU '{}' returned count 0; {}.",
+                        int minimumExpectedCount = allowZeroResults ? 0 : 1;
+
+                        logSearchCount(
+                                session,
                                 session.getString("searchRequestName"),
                                 username,
                                 businessUnitId,
-                                allowZeroResults
-                                        ? "continuing"
-                                        : "stopping this virtual user"
+                                count,
+                                minimumExpectedCount
                         );
-                    }
+                        }
 
                     return session;
                 });

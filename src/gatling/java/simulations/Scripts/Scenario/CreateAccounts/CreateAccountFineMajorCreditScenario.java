@@ -30,7 +30,7 @@ public final class CreateAccountFineMajorCreditScenario {
 
         return group("OPAL Create Manual Fine Account")
         .on(            
-            group("Create and Manage").on(
+            group("Create and Manage [S]").on(
             
                 //Selecting Account tab:
                 exec(
@@ -135,7 +135,7 @@ public final class CreateAccountFineMajorCreditScenario {
                 .exitHereIfFailed()
             )
 
-            .group("Initiate Account Creation").on(
+            .group("Initiate Account Creation [S]").on(
             
                 //Selecting create account button
                 pause(5,20)
@@ -227,7 +227,7 @@ public final class CreateAccountFineMajorCreditScenario {
   
             ) 
         
-            .group("Enter Court Details").on(
+            .group("Enter Court Details [S]").on(
 
                     //Selecting Court details link and Entering details
                     pause(5,20)
@@ -353,7 +353,7 @@ public final class CreateAccountFineMajorCreditScenario {
                 .exitHereIfFailed() 
  
                 )   
-                .group("Add Offence").on(
+                .group("Add Offence [S]").on(
 
                     //Selecting Add offence details button and adding details
                     pause(5,20)  
@@ -498,9 +498,9 @@ public final class CreateAccountFineMajorCreditScenario {
                             .check(status().saveAs("httpStatus"))
                         .check(status().is(200))
                         .check(Feeders.saveErrorDetails())
-                )
-                .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
-                .exitHereIfFailed() 
+                    )
+                    .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Sso - Authenticated"))
+                    .exitHereIfFailed() 
  
                     .exec(
                         http("OPAL - API - Users-state")
@@ -522,7 +522,7 @@ public final class CreateAccountFineMajorCreditScenario {
 
                 )
                 
-                .group("Review Account").on(
+                .group("Review Account [S]").on(
                     //Selecting Account comments and notes button and entering notes
                     pause(5,20) 
                     .exec(
@@ -572,7 +572,7 @@ public final class CreateAccountFineMajorCreditScenario {
                             // .check(Feeders.saveProsecutorId())  
                             // .check(Feeders.saveProsecutors()) 
                             .check(
-                                jsonPath("$.ref_data[*].prosecutor_id").findAll().saveAs("prosecutorIds"),
+                                jsonPath("$.ref_data[*].prosecutor_code").findAll().saveAs("prosecutorIds"),
                                 jsonPath("$.ref_data[*].name").findAll().saveAs("prosecutorNames")
                             )
 
@@ -661,7 +661,7 @@ public final class CreateAccountFineMajorCreditScenario {
                             .set("selectedLocalJusticeAreaName", selectedLocalJusticeAreaName);
                     })
                 )
-                .group("Submit Draft Account").on(
+                .group("Submit Draft Account [S]").on(
                     exec(session -> {
                         try {
                             String draftAccountRequestPayload =

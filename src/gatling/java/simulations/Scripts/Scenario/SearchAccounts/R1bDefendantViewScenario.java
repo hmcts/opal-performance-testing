@@ -19,9 +19,9 @@ public final class R1bDefendantViewScenario {
 public static ChainBuilder ViewDefendant() {
 
     //must pass in ${defendant_account_id} from the Search Account
-    return group("R1b View Defendant").on(
+    return group("View Defendant").on(
 
-        group("Select Defendant Account")
+        group("Select Defendant Account [C]")
         .on(
         //authentication is what you need
             exec(
@@ -67,10 +67,12 @@ public static ChainBuilder ViewDefendant() {
                     //MH This is where we check if we have a Fixed Penalty account or not
                     .check(jsonPath("$.account_type").saveAs("account_type"))
                     //turns out we also need the party ID
-                    .check(jsonPath("$.defendant_account_party_id").saveAs("defendant_account_party_id"))
+                    .check(jsonPath("$.defendant_account_party_id").optional().saveAs("defendant_account_party_id"))
                     .check(jsonPath("$.business_unit_summary.business_unit_id").find().saveAs("getBusinessUnitId"))
             )           
-        
+            .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Defendant-accounts - Header-summary"))
+            .exitHereIfFailed() 
+
             .exec(
                 http("OPAL - Defendant-accounts - At-a-glance")
                     .get(AppConfig.UrlConfig.BASE_URL + "/opal-fines-service/defendant-accounts/#{defendant_account_id}/at-a-glance")
@@ -80,9 +82,11 @@ public static ChainBuilder ViewDefendant() {
                     .check(header("ETag").saveAs("etag") 
                 )
             ) 
+            .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Defendant-accounts - At-a-glance"))
+            .exitHereIfFailed() 
         )       
         .pause(15,30)
-        .group("Defendant")
+        .group("Defendant [S]")
         .on(  
             pause(15,30)
             //Load Defendant
@@ -99,7 +103,7 @@ public static ChainBuilder ViewDefendant() {
         )       
         
         .pause(15,30)
-        .group("Payment Terms")
+        .group("Payment Terms [S]")
         .on(  
         //Load Payment Terms
             exec(
@@ -111,7 +115,7 @@ public static ChainBuilder ViewDefendant() {
         )
 
         .pause(15,30)
-        .group("Enforcement")
+        .group("Enforcement [S]")
         .on(         
         //Load Enforcement
             exec(
@@ -121,13 +125,14 @@ public static ChainBuilder ViewDefendant() {
                     .check(status().is(200))
             )
             .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Enforcement-status"))
+            .exitHereIfFailed() 
         )
 
         //impositions and History notes are not recording for some reason, may need to confirm development and permissions
         //HOWEVER there doesn't appear to be any data on those tabs on the accounts I've looked at so it may be as simple as that and the get requetss would be fine?
         
         .pause(15,30)
-        .group("View Defendant Impositions")
+        .group("View Defendant Impositions [S]")
         .on(        
         //Load Impositions
 
@@ -138,11 +143,13 @@ public static ChainBuilder ViewDefendant() {
                 .check(status().is(200))
             )
             .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - Impositions"))
+            .exitHereIfFailed() 
+
         )
 
 
         .pause(15,30)
-        .group("View Defendant Account History")
+        .group("View Defendant Account History [S]")
         .on(         
         //Load History
             exec(
@@ -152,11 +159,12 @@ public static ChainBuilder ViewDefendant() {
                 .check(status().is(200))
             )
             .exec(UserInfoLogger.logDetailedErrorMessage("OPAL - Opal-fines-service - Defendant-accounts - History"))
+            .exitHereIfFailed() 
 
         )
         //if this is a Fixed penalty account (from the header) then also go to the fixed penalty page
         .pause(15,30)
-        .group("View Fixed Penalty")
+        .group("View Fixed Penalty [S]")
         .on( 
         //Load fixed penalty
             doIf(session -> "Fixed Penalty".equals(session.getString("account_type")))

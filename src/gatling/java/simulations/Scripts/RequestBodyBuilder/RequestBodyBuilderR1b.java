@@ -1426,6 +1426,30 @@ public static final class DefendantAccountSearch {
                 prosecutorCaseReference
             );
         } 
+
+        public static String buildChangeCommentRequestBody(Session session) {
+
+                
+
+            DataGenerator randomStringGenerator = new DataGenerator();
+            String reasonText1 = randomStringGenerator.generateRandomString(10);
+            String reasonText2 = randomStringGenerator.generateRandomString(10);
+            String reasonText3 = randomStringGenerator.generateRandomString(10);
+            String reasonText4 = randomStringGenerator.generateRandomString(10);
+
+
+            return String.format(
+                "{\n" +
+                "  \"comment_and_notes\": {\n" +
+                "    \"account_comment\": \"Parent/Guardian - %s\",\n" +
+                "    \"free_text_note_1\": \"%s\",\n" +
+                "    \"free_text_note_2\": \"%s\",\n" +
+                "    \"free_text_note_3\": \"%s\"\n" +
+                "  }\n" +
+                "}",
+                reasonText1, reasonText2, reasonText3, reasonText4
+            );
+        } 
         
         public static String buildAddNoteForCreditorRequestBody(Session session) {
 

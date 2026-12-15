@@ -21,9 +21,9 @@ public final class RemovingEnforcementScenario {
 
     public static ChainBuilder RemovingEnforcementRequest() {
 
-        return group("OPAL Removing Enforcements")
+        return group("Removing Enforcements")
         .on( 
-            group("Remove Enforcement Hold").on(
+            group("Remove Enforcement Hold [S]").on(
             
                 //Selecting Remove Enforcement:
                 pause(10,20)
